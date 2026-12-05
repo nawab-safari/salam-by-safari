@@ -1,0 +1,5 @@
+# Salam by Safari — public website crawler policy
+User-agent: *
+Allow: /
+
+Sitemap: https://salam-by-safari.vercel.app/sitemap.xml
