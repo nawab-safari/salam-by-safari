@@ -4,8 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "vite build",
-    "test": "vitest run"
+    "build": "vite build && npm run check:seo",
+    "test": "vitest run",
+    "check:seo": "node scripts/check-seo.mjs"
   },
   "devDependencies": {
     "jsdom": "^26.1.0",
