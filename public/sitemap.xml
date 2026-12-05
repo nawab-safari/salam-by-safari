@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!--
+    Salam is currently a hash-routed single-page application.
+    Quran, Hadith, listening, topics and personal-space views use URL fragments
+    (for example #quran/read and #books/bukhari/1), not independent crawlable
+    HTTP pages. URL fragments are not submitted as separate sitemap entries.
+    Add separate URLs only after implementing real path routes and crawlable
+    page output for those routes.
+  -->
+  <url>
+    <loc>https://salam-by-safari.vercel.app/</loc>
+  </url>
+</urlset>
