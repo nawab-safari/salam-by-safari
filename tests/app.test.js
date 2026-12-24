@@ -9,8 +9,8 @@ let listeners;
 beforeEach(async () => {
   listeners=[];
   const winAdd=window.addEventListener.bind(window), docAdd=document.addEventListener.bind(document);
-  vi.spyOn(window,'addEventListener').mockImplementation((type,listener,options)=>{if(type==='hashchange')listeners.push([window,type,listener]);return winAdd(type,listener,options)});
-  vi.spyOn(document,'addEventListener').mockImplementation((type,listener,options)=>{if(type==='keydown')listeners.push([document,type,listener]);return docAdd(type,listener,options)});
+  vi.spyOn(window,'addEventListener').mockImplementation((type,listener,options)=>{if(type==='hashchange'||type==='popstate')listeners.push([window,type,listener]);return winAdd(type,listener,options)});
+  vi.spyOn(document,'addEventListener').mockImplementation((type,listener,options)=>{if(type==='keydown'||type==='click')listeners.push([document,type,listener]);return docAdd(type,listener,options)});
   vi.resetModules();
   localStorage.clear();
   history.replaceState(null, '', '/');
@@ -41,15 +41,15 @@ beforeEach(async () => {
 });
 afterEach(() => { for(const [target,type,listener] of listeners) target.removeEventListener(type,listener); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 const click = selector => { const el = document.querySelector(selector); expect(el, selector).not.toBeNull(); el.click(); };
-const navigate = async hash => { location.hash = hash; await vi.waitFor(() => expect(document.querySelector('.mobile-menu')).not.toBeNull()); await new Promise(resolve => setTimeout(resolve, 10)); };
+const navigate = async path => { history.pushState(null, '', path); window.dispatchEvent(new Event('popstate')); await vi.waitFor(() => expect(document.querySelector('.mobile-menu')).not.toBeNull()); await new Promise(resolve => setTimeout(resolve, 10)); };
 
 describe('core journeys', () => {
   it('keeps Quran content in its menu, searches, switches translation and saves a place', async () => {
     expect(document.querySelector('.cards')).toBeNull();
-    await navigate('#quran');
+    await navigate('/quran');
     expect(document.querySelectorAll('.mode-card')).toHaveLength(2);
     expect(document.querySelector('.cards')).toBeNull();
-    await navigate('#quran/read');
+    await navigate('/quran/read');
     expect(document.querySelectorAll('[data-read-surah]')).toHaveLength(114);
     const search = document.querySelector('#search'); search.value = 'Al-Fatihah'; search.dispatchEvent(new Event('input', { bubbles: true }));
     expect(document.querySelectorAll('[data-read-surah]')).toHaveLength(1);
@@ -62,13 +62,13 @@ describe('core journeys', () => {
     await vi.waitFor(() => expect(document.querySelector('.verse-translation').lang).toBe('ur'));
     expect(document.querySelector('.verse-translation').dir).toBe('rtl');
     click('.reader-close');
-    await navigate('#space');
+    await navigate('/space');
     expect(document.querySelector('.saved-item').textContent).toContain('Quran 1:1');
     click('.saved-open');
     await vi.waitFor(() => expect(document.querySelector('#verse-1-1')).not.toBeNull());
   });
   it('shows Parah results and handles search with no matches', async () => {
-    await navigate('#quran/read'); click('[data-tab="juz"]');
+    await navigate('/quran/read'); click('[data-tab="juz"]');
     expect(document.querySelectorAll('[data-read-juz]')).toHaveLength(30);
     const search=document.querySelector('#search'); search.value='not a parah'; search.dispatchEvent(new Event('input',{bubbles:true}));
     expect(document.querySelector('.no-results')).not.toBeNull();
@@ -80,7 +80,7 @@ describe('core journeys', () => {
     const pause=vi.spyOn(HTMLMediaElement.prototype,'pause').mockImplementation(()=>{});
     vi.spyOn(HTMLMediaElement.prototype,'load').mockImplementation(()=>{});
     vi.spyOn(HTMLMediaElement.prototype,'readyState','get').mockReturnValue(1);
-    await navigate('#quran/listen');
+    await navigate('/quran/listen');
     expect(document.querySelectorAll('[data-listen-surah]')).toHaveLength(114);
     click('[data-listen-surah="1"]');
     await vi.waitFor(()=>expect(document.querySelectorAll('.queue-item')).toHaveLength(7));
@@ -94,12 +94,12 @@ describe('core journeys', () => {
     expect(document.querySelector('.track-status').textContent).toContain('1:2');
     click('[data-queue="6"]'); expect(audio.src).toContain('/001.mp3');
     expect(audio.currentTime).toBe(60);
-    await navigate('#quran'); expect(pause).toHaveBeenCalled();
+    await navigate('/quran'); expect(pause).toHaveBeenCalled();
   });
   it('builds a Parah queue with correct start and end boundaries', async () => {
     vi.spyOn(HTMLMediaElement.prototype,'pause').mockImplementation(()=>{});
     vi.spyOn(HTMLMediaElement.prototype,'load').mockImplementation(()=>{});
-    await navigate('#quran/listen'); click('[data-tab="juz"]');
+    await navigate('/quran/listen'); click('[data-tab="juz"]');
     expect(document.querySelectorAll('[data-listen-juz]')).toHaveLength(30);
     click('[data-listen-juz="1"]');
     await vi.waitFor(()=>expect(document.querySelectorAll('.queue-item').length).toBeGreaterThan(0));
@@ -111,7 +111,7 @@ describe('core journeys', () => {
     vi.spyOn(HTMLMediaElement.prototype,'play').mockResolvedValue();
     vi.spyOn(HTMLMediaElement.prototype,'pause').mockImplementation(()=>{});
     vi.spyOn(HTMLMediaElement.prototype,'load').mockImplementation(()=>{});
-    await navigate('#quran/listen/juz/1');
+    await navigate('/quran/listen/juz/1');
     await vi.waitFor(()=>expect(document.querySelectorAll('.queue-item').length).toBeGreaterThan(7));
     const audio=document.querySelector('#listen-audio');audio.dispatchEvent(new Event('loadedmetadata'));
     expect(audio.src).toContain('/001.mp3');
@@ -124,7 +124,7 @@ describe('core journeys', () => {
     vi.spyOn(HTMLMediaElement.prototype,'play').mockResolvedValue();
     vi.spyOn(HTMLMediaElement.prototype,'pause').mockImplementation(()=>{});
     vi.spyOn(HTMLMediaElement.prototype,'load').mockImplementation(()=>{});
-    await navigate('#quran/listen/surah/1');
+    await navigate('/quran/listen/surah/1');
     await vi.waitFor(()=>expect(document.querySelectorAll('.queue-item')).toHaveLength(7));
     const audio=document.querySelector('#listen-audio');
     expect(audio.src).toContain('quranpro-audio.quranpro.workers.dev');
@@ -137,7 +137,7 @@ describe('core journeys', () => {
     vi.spyOn(HTMLMediaElement.prototype,'play').mockResolvedValue();
     vi.spyOn(HTMLMediaElement.prototype,'pause').mockImplementation(()=>{});
     vi.spyOn(HTMLMediaElement.prototype,'load').mockImplementation(()=>{});
-    await navigate('#quran/listen/surah/1');
+    await navigate('/quran/listen/surah/1');
     await vi.waitFor(()=>expect(document.querySelectorAll('.queue-item')).toHaveLength(7));
     expect(document.querySelectorAll('#reciter-select option')).toHaveLength(3);
     click('[data-queue="2"]');
@@ -155,13 +155,13 @@ describe('core journeys', () => {
   it('disables reciters missing a surah in the selected parah', async () => {
     vi.spyOn(HTMLMediaElement.prototype,'pause').mockImplementation(()=>{});
     vi.spyOn(HTMLMediaElement.prototype,'load').mockImplementation(()=>{});
-    await navigate('#quran/listen/juz/1');
+    await navigate('/quran/listen/juz/1');
     await vi.waitFor(()=>expect(document.querySelectorAll('.queue-item').length).toBeGreaterThan(0));
     expect(document.querySelector('#reciter-select option[value="balushi"]').disabled).toBe(true);
   });
   it('shows a retry state when timing metadata is unavailable', async () => {
     vi.mocked(fetch).mockRejectedValueOnce(new Error('offline'));
-    await navigate('#quran/listen/surah/1');
+    await navigate('/quran/listen/surah/1');
     await vi.waitFor(()=>expect(document.querySelector('.track-status').textContent).toMatch(/retry/i));
     expect(document.querySelector('#play-pause').getAttribute('aria-label')).toBe('Retry loading');
   });
@@ -169,8 +169,8 @@ describe('core journeys', () => {
     const play=vi.spyOn(HTMLMediaElement.prototype,'play').mockResolvedValue();
     const pause=vi.spyOn(HTMLMediaElement.prototype,'pause').mockImplementation(()=>{});
     vi.spyOn(HTMLMediaElement.prototype,'load').mockImplementation(()=>{});
-    await navigate('#quran/listen');
-    expect(document.querySelector('.musaad-feature').getAttribute('href')).toBe('#quran/listen/musaad');
+    await navigate('/quran/listen');
+    expect(document.querySelector('.musaad-feature').getAttribute('href')).toBe('/quran/listen/musaad');
     click('.musaad-feature');
     await vi.waitFor(()=>expect(document.querySelectorAll('.musaad-track')).toHaveLength(48));
     const search=document.querySelector('#musaad-search');search.value='19';search.dispatchEvent(new Event('input',{bubbles:true}));
@@ -183,7 +183,7 @@ describe('core journeys', () => {
     expect(document.querySelector('#musaad-subtitle').textContent).toContain('Recording 1');
     click('#musaad-next');expect(audio.src).toContain('019-002.mp3');
     audio.dispatchEvent(new Event('error'));expect(document.querySelector('#musaad-status').textContent).toContain('Audio unavailable');
-    await navigate('#quran/listen');expect(pause).toHaveBeenCalled();
+    await navigate('/quran/listen');expect(pause).toHaveBeenCalled();
   });
   it('controls Musaad playback, seeking, volume and player state', async () => {
     let paused=true;
@@ -191,7 +191,7 @@ describe('core journeys', () => {
     vi.spyOn(HTMLMediaElement.prototype,'play').mockImplementation(function(){paused=false;this.dispatchEvent(new Event('play'));return Promise.resolve()});
     vi.spyOn(HTMLMediaElement.prototype,'pause').mockImplementation(function(){paused=true;this.dispatchEvent(new Event('pause'))});
     vi.spyOn(HTMLMediaElement.prototype,'load').mockImplementation(()=>{});
-    await navigate('#quran/listen/musaad');
+    await navigate('/quran/listen/musaad');
     expect(document.querySelector('#musaad-toggle').disabled).toBe(true);
     click('[data-track="0"]');const audio=document.querySelector('#musaad-audio');
     expect(document.querySelector('#musaad-toggle').getAttribute('aria-label')).toBe('Pause recording');
@@ -205,17 +205,17 @@ describe('core journeys', () => {
     click('#musaad-mute');expect(audio.muted).toBe(false);
   });
   it('opens a saved hadith at the correct pagination and marks missing text', async () => {
-    await navigate('#books/bukhari/2');
+    await navigate('/books/bukhari/2');
     await vi.waitFor(() => expect(document.querySelectorAll('.hadith-card').length).toBe(10));
     click('#next-page');
     const number=document.querySelector('[data-save-hadith]').dataset.saveHadith;
     click('[data-save-hadith]');
-    await navigate('#space'); click('.saved-open');
+    await navigate('/space'); click('.saved-open');
     await vi.waitFor(() => expect(document.querySelector(`[data-hadith="${number}"]`)).not.toBeNull());
     expect(document.querySelector('.hadith-pagination').textContent).toContain('Page 2');
   });
   it('persists and deletes journal notes, tasbih, and motion settings', async () => {
-    await navigate('#space');
+    await navigate('/space');
     const textarea=document.querySelector('#journal-text'); textarea.value='<hello>'; document.querySelector('#journal-form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
     expect(document.querySelector('.note-item p').textContent).toBe('<hello>');
     click('#tasbih-count'); expect(document.querySelector('#tasbih-count strong').textContent).toBe('1');
@@ -224,7 +224,7 @@ describe('core journeys', () => {
     vi.stubGlobal('confirm',()=>true); click('[data-delete-note]'); expect(document.querySelector('.note-item')).toBeNull();
   });
   it('opens selected topic verses in context', async () => {
-    await navigate('#topics'); click('[data-open-verse="94:5"]');
+    await navigate('/topics'); click('[data-open-verse="94:5"]');
     await vi.waitFor(() => expect(document.querySelector('#verse-94-5')).not.toBeNull());
   });
   it('calculates prayer times after permission and responds to settings', async () => {
@@ -237,5 +237,49 @@ describe('core journeys', () => {
   it('reports denied geolocation instead of leaving a loading state', async () => {
     Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition:(_ok,fail)=>fail()}});
     click('#get-prayers'); expect(document.querySelector('#prayer-status').textContent).toMatch(/denied/i);
+  });
+});
+
+describe('seo routing', () => {
+  const injectHead = () => {
+    document.head.innerHTML = '<meta name="description" content=""><meta name="robots" content="index,follow"><link rel="canonical" href="https://salam-by-safari.vercel.app/"><meta property="og:title" content=""><meta property="og:description" content=""><meta property="og:url" content=""><meta name="twitter:title" content=""><meta name="twitter:description" content="">';
+  };
+  it('opens deep-linked reader URLs with per-route metadata', async () => {
+    injectHead();
+    await navigate('/quran/read/surah/2');
+    expect(document.querySelector('.reader')).not.toBeNull();
+    expect(document.querySelectorAll('.verse').length).toBe(286);
+    expect(document.title).toContain('Al-Baqarah');
+    expect(document.querySelector('link[rel="canonical"]').getAttribute('href')).toBe('https://salam-by-safari.vercel.app/quran/read/surah/2');
+    expect(document.querySelector('meta[name="robots"]').getAttribute('content')).toBe('index,follow');
+    expect(document.querySelector('meta[name="description"]').getAttribute('content')).toContain('Al-Baqarah');
+    expect(document.querySelector('script[data-route-ld]')).not.toBeNull();
+    expect(JSON.parse(document.querySelector('script[data-route-ld]').textContent)['@type']).toBe('BreadcrumbList');
+  });
+  it('marks the personal space and unknown paths noindex', async () => {
+    injectHead();
+    await navigate('/space');
+    expect(document.querySelector('meta[name="robots"]').getAttribute('content')).toBe('noindex');
+    expect(document.querySelector('link[rel="canonical"]').getAttribute('href')).toBe('https://salam-by-safari.vercel.app/space');
+    await navigate('/not-a-real-page');
+    expect(document.querySelector('.not-found-page')).not.toBeNull();
+    expect(document.querySelector('meta[name="robots"]').getAttribute('content')).toBe('noindex');
+    expect(document.title).toContain('Page not found');
+    expect(document.querySelector('script[data-route-ld]')).toBeNull();
+  });
+  it('redirects legacy hash URLs to their path routes', async () => {
+    history.replaceState(null, '', '/');
+    location.hash = '#books/bukhari/2';
+    window.dispatchEvent(new Event('hashchange'));
+    await vi.waitFor(() => expect(location.pathname).toBe('/books/bukhari/2'));
+    await vi.waitFor(() => expect(document.querySelectorAll('.hadith-card').length).toBe(10));
+    expect(location.hash).toBe('');
+  });
+  it('keeps invalid reader selections out of the index', async () => {
+    injectHead();
+    await navigate('/quran/read/surah/999');
+    expect(document.querySelector('.not-found-page')).not.toBeNull();
+    expect(document.querySelector('.reader')).toBeNull();
+    expect(document.querySelector('meta[name="robots"]').getAttribute('content')).toBe('noindex');
   });
 });

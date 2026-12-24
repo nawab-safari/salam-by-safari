@@ -11,6 +11,15 @@ npm run build
 npm test
 ```
 
+## SEO and crawlable routing
+
+The site uses real path URLs (`/quran/read/surah/1`, `/quran/listen/juz/5`, `/books/bukhari/2`, …) instead of `#fragment` states, so every page has a stable, indexable address. Each route sets its own title, meta description, canonical URL, Open Graph/Twitter tags and breadcrumb structured data (`src/seo.js`); unknown paths render a noindex not-found view, and legacy `#fragment` links redirect to their path equivalents.
+
+- `public/robots.txt` allows crawling and excludes the personal `/space` route (also sent as `X-Robots-Tag: noindex` via `vercel.json`).
+- `public/sitemap.xml` lists the 393 public URLs (home, section landings, 114 Surah + 30 Parah reader and player pages, the library, and the 97 books of Sahih al-Bukhari). Regenerate with `node scripts/generate-sitemap.mjs`.
+- `vercel.json` rewrites all paths to the SPA entry so deep links resolve on refresh, and disables trailing slashes for canonical consistency.
+- `npm run build` runs `scripts/check-seo.mjs`, which fails the build if the sitemap URL set, crawler policy, per-route metadata or path-routing invariants regress.
+
 ## Sahih al-Bukhari library
 
 The Books menu uses the 97 numbered subject books in the [Hadith API](https://github.com/fawazahmed0/hadith-api) Bukhari editions (`ara-bukhari`, `eng-bukhari`, and `urd-bukhari`). The upstream repository lists its sources in [References.md](https://github.com/fawazahmed0/hadith-api/blob/1/References.md); please verify attribution and rights for the underlying editions independently before redistribution. Records are matched by their source hadith number and reference and split into per-book JSON files, loaded only when opened. The source has 311 records with no book reference; these are placed in a book based on the source's numbered section boundaries and explicitly marked. It also has missing texts, including 570 missing Urdu translations; the interface marks missing content rather than fabricating it. Book divisions may differ between printed editions. The texts have not been independently verified against a print edition.

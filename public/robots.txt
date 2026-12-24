@@ -1,5 +1,7 @@
 # Salam by Safari — public website crawler policy
+# Personal space (saved items, journal, settings) must not be indexed.
 User-agent: *
 Allow: /
+Disallow: /space
 
 Sitemap: https://salam-by-safari.vercel.app/sitemap.xml
