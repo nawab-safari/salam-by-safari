@@ -1,0 +1,98 @@
+[
+  {
+    "slug": "straight-path",
+    "title": "Guide us to the straight path",
+    "type": "Dua",
+    "summary": "A simple request for direction, from the opening surah of the Quran.",
+    "reference": "Al-Fatihah 1:6–7",
+    "quranRefs": [[1, 6], [1, 7]]
+  },
+  {
+    "slug": "good-in-this-world",
+    "title": "Good in this world and the Hereafter",
+    "type": "Dua",
+    "summary": "A balanced prayer for goodness in this life and the next.",
+    "reference": "Al-Baqarah 2:201",
+    "quranRefs": [[2, 201]]
+  },
+  {
+    "slug": "forgiveness",
+    "title": "Our Lord, forgive us",
+    "type": "Dua",
+    "summary": "A prayer for forgiveness, steadiness, and victory.",
+    "reference": "Al-Imran 3:147",
+    "quranRefs": [[3, 147]]
+  },
+  {
+    "slug": "wronged-ourselves",
+    "title": "We have wronged ourselves",
+    "type": "Dua",
+    "summary": "An honest supplication for forgiveness and mercy.",
+    "reference": "Al-A’raf 7:23",
+    "quranRefs": [[7, 23]]
+  },
+  {
+    "slug": "patience",
+    "title": "Pour patience upon us",
+    "type": "Dua",
+    "summary": "A request for patience and steadfastness in submission.",
+    "reference": "Al-A’raf 7:126",
+    "quranRefs": [[7, 126]]
+  },
+  {
+    "slug": "increase-knowledge",
+    "title": "Increase me in knowledge",
+    "type": "Dua",
+    "summary": "A short prayer for learning and understanding.",
+    "reference": "Taha 20:114",
+    "quranRefs": [[20, 114]]
+  },
+  {
+    "slug": "refuge-from-devils",
+    "title": "Seek refuge in my Lord",
+    "type": "Dua",
+    "summary": "A prayer for protection from harmful promptings.",
+    "reference": "Al-Mu’minun 23:97–98",
+    "quranRefs": [[23, 97], [23, 98]]
+  },
+  {
+    "slug": "good-provision",
+    "title": "My Lord, send down good provision",
+    "type": "Dua",
+    "summary": "A humble request for goodness when it is needed.",
+    "reference": "Al-Qasas 28:24",
+    "quranRefs": [[28, 24]]
+  },
+  {
+    "slug": "repentance-parents",
+    "title": "Enable me to be grateful",
+    "type": "Dua",
+    "summary": "A prayer for gratitude towards Allah and one’s parents.",
+    "reference": "Al-Ahqaf 46:15",
+    "quranRefs": [[46, 15]]
+  },
+  {
+    "slug": "protection-daybreak",
+    "title": "Seek refuge at daybreak",
+    "type": "Remembrance",
+    "summary": "The complete surah of protection from created harm and envy.",
+    "reference": "Al-Falaq 113",
+    "surah": 113
+  },
+  {
+    "slug": "protection-mankind",
+    "title": "Seek refuge from whispers",
+    "type": "Remembrance",
+    "summary": "The complete surah of protection from harmful whispers.",
+    "reference": "An-Nas 114",
+    "surah": 114
+  },
+  {
+    "slug": "remembrance-hearts",
+    "title": "Hearts find assurance in remembrance",
+    "type": "Remembrance",
+    "summary": "A verse for a quiet pause and remembrance of Allah.",
+    "reference": "Ar-Ra’d 13:28",
+    "quranRefs": [[13, 28]]
+  }
+]

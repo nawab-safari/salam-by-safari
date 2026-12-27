@@ -1,7 +1,17 @@
 # Salam by Safari — public website crawler policy
-# Personal space (saved items, journal, settings) must not be indexed.
+# Learning, Discover, Quran search, and Surah overviews are public and indexable.
 User-agent: *
 Allow: /
+Allow: /learn
+Allow: /topics
+Allow: /quran/search
+Allow: /quran/surah
+Allow: /prayer
+Allow: /hadith
+# Personal space and remembrance data must not be indexed.
 Disallow: /space
+Disallow: /space/
+Disallow: /remembrance
+Disallow: /remembrance/
 
 Sitemap: https://salam-by-safari.vercel.app/sitemap.xml

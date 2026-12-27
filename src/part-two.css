@@ -1,0 +1,214 @@
+/* Part 2 — Prayer and private remembrance tools. */
+.prayer-page,
+.remembrance-page {
+  min-height: 100vh;
+  padding-top: 165px;
+  padding-bottom: 110px;
+  background:
+    radial-gradient(ellipse at 85% 0%, #365b4d 0, transparent 36%),
+    radial-gradient(ellipse at 5% 55%, #173c32 0, transparent 43%),
+    #071b1a;
+}
+.prayer-hero,
+.remembrance-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 35px;
+  padding: 15px 0 48px;
+}
+.prayer-hero > div:first-child,
+.remembrance-hero > div:first-child { max-width: 720px; }
+.prayer-hero h1,
+.remembrance-hero h1 {
+  margin: 18px 0;
+  color: #f1f2e6;
+  font: 400 clamp(54px, 6.4vw, 88px)/.98 'Cormorant Garamond', serif;
+  letter-spacing: -1.8px;
+}
+.prayer-hero h1 em,
+.remembrance-hero h1 em { color: #d9c493; font-weight: 400; }
+.prayer-hero p,
+.remembrance-hero p { max-width: 630px; color: #adc1b2; font-size: 14px; line-height: 1.85; }
+.prayer-hero-mark,
+.remembrance-hero-mark {
+  display: grid;
+  width: 145px;
+  height: 145px;
+  flex: 0 0 145px;
+  place-items: center;
+  border: 1px solid #d9c48b55;
+  border-radius: 50%;
+  color: #dec993;
+  font-size: 65px;
+  box-shadow: 0 0 0 15px #ffffff05;
+}
+.prayer-tool-grid {
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  gap: 18px;
+}
+.prayer-tool-card,
+.prayer-times-panel,
+.remembrance-tool,
+.remembrance-history-panel {
+  border: 1px solid #d8f4df2e;
+  border-radius: 25px;
+  background: linear-gradient(140deg, #d9fff017, #d7ffed05);
+  box-shadow: inset 0 1px #ffffff24, 0 20px 55px #00110e25;
+}
+.prayer-tool-card { padding: 29px; }
+.prayer-tool-card h2,
+.prayer-times-panel h2,
+.remembrance-tool h2,
+.remembrance-history-panel h2 { color: #edf1e5; }
+.next-prayer-card h2 { margin: 18px 0 5px; font: 500 37px 'Cormorant Garamond', serif; }
+.next-prayer-time { margin: 0; color: #d8c38e !important; font-size: 14px !important; }
+.prayer-countdown {
+  margin: 25px 0 15px;
+  color: #e6d3a2;
+  font: 500 clamp(42px, 5vw, 65px)/1 'Cormorant Garamond', serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 2px;
+}
+.prayer-tool-description { color: #a9bdad !important; font-size: 11px !important; }
+.prayer-tool-card .gold-button { margin-top: 15px; }
+.prayer-tool-status { min-height: 35px; margin: 17px 0 0; color: #9eb5a3 !important; font-size: 10px !important; }
+.qibla-card { text-align: center; }
+.qibla-compass {
+  position: relative;
+  width: 145px;
+  height: 145px;
+  margin: 22px auto;
+  border: 1px solid #d9f4df38;
+  border-radius: 50%;
+  background: radial-gradient(circle, #d9fff012, #071b1a88 70%);
+  box-shadow: inset 0 0 0 12px #ffffff05, 0 0 0 10px #ffffff04;
+}
+.qibla-compass-north { position: absolute; top: 9px; left: 50%; transform: translateX(-50%); color: #d7c28d; font-size: 10px; }
+.qibla-needle { position: absolute; top: 35px; left: 50%; color: #e0cd98; font-size: 28px; transform-origin: 50% 37px; transition: transform .5s ease; }
+.qibla-compass-kaaba { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); color: #d8c28c; font-size: 28px; }
+.qibla-card h2 { margin: 12px 0 8px; color: #e4d2a5; font: 500 30px 'Cormorant Garamond', serif; }
+.prayer-qibla-button { margin: 15px auto 0; border: 1px solid #d8f4df2c; border-radius: 25px; padding: 12px 16px; }
+.prayer-times-panel { margin-top: 20px; padding: 29px; }
+.prayer-panel-heading { display: flex; align-items: end; justify-content: space-between; gap: 25px; }
+.prayer-panel-heading h2 { margin: 12px 0 0; font-size: 40px; }
+.prayer-panel-heading h2 em,
+.remembrance-tool h2 em,
+.remembrance-history-panel h2 em { color: #d9c493; font-weight: 400; }
+.prayer-settings { display: flex; flex-wrap: wrap; gap: 10px; }
+.prayer-settings label,
+.remembrance-field,
+.remembrance-options label { color: #a9bdad; font-size: 9px; }
+.prayer-settings select,
+.remembrance-field select,
+.remembrance-options select,
+.remembrance-options input {
+  display: block;
+  min-width: 135px;
+  margin-top: 6px;
+  padding: 9px 10px;
+  border: 1px solid #d8f4df2c;
+  border-radius: 9px;
+  outline: 0;
+  background: #102d25;
+  color: #e7eddd;
+  font: 10px 'DM Sans', sans-serif;
+}
+.prayer-settings select:focus-visible,
+.remembrance-field select:focus-visible,
+.remembrance-options select:focus-visible,
+.remembrance-options input:focus-visible { outline: 2px solid #d9c48b; outline-offset: 2px; }
+.prayer-times-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; margin-top: 30px; }
+.prayer-times-grid > div { padding: 17px 12px; border: 1px solid #ffffff14; border-radius: 14px; background: #d9fff009; text-align: center; }
+.prayer-times-grid span,
+.prayer-times-grid strong { display: block; }
+.prayer-times-grid span { color: #9fb6a4; font-size: 9px; }
+.prayer-times-grid strong { margin-top: 8px; color: #e4d2a5; font: 500 23px 'Cormorant Garamond', serif; }
+.prayer-times-empty { grid-column: 1 / -1; padding: 25px; color: #9eb5a3; font-size: 11px; text-align: center; }
+.prayer-disclaimer { margin: 20px 0 0; color: #8fa698 !important; font-size: 10px !important; }
+.prayer-page-links { display: flex; justify-content: space-between; gap: 20px; margin-top: 35px; color: #d8c38e; font-size: 10px; }
+.prayer-page-links a:hover { color: #fff0c5; }
+.prayer-full-link { display: inline-block; margin-top: 12px; color: #decb98; font-size: 9px; letter-spacing: .5px; }
+
+/* Private remembrance */
+.remembrance-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, .75fr); gap: 20px; align-items: start; }
+.remembrance-tool,
+.remembrance-history-panel { padding: 29px; }
+.remembrance-tool-heading { display: flex; align-items: end; justify-content: space-between; gap: 15px; }
+.remembrance-tool h2 { margin: 12px 0 20px; font-size: 40px; }
+.remembrance-field { display: block; max-width: 350px; }
+.remembrance-field select { width: 100%; }
+.remembrance-dhikr-copy { padding: 25px 0 5px; text-align: center; }
+.remembrance-arabic { margin: 0 0 12px; color: #eee4c5; font: 37px/1.8 'Amiri Quran', serif; }
+.remembrance-dhikr-copy > strong { color: #dfca96; font: 500 25px 'Cormorant Garamond', serif; }
+.remembrance-dhikr-copy > p:last-child { margin: 7px 0 0; color: #a9bdad; font-size: 12px; }
+.remembrance-orb { display: flex; width: 190px; height: 190px; margin: 25px auto 18px; }
+.remembrance-progress { height: 5px; overflow: hidden; border-radius: 5px; background: #ffffff12; }
+.remembrance-progress > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8fb69b, #e0cd98); transition: width .35s ease; }
+.remembrance-progress-text { margin: 8px 0 0; color: #d8c38e !important; font-size: 10px !important; text-align: center; }
+.remembrance-options { display: flex; align-items: end; flex-wrap: wrap; gap: 15px; margin-top: 22px; }
+.remembrance-options > label:not(.remembrance-vibration) { min-width: 135px; }
+.remembrance-options input[type="number"] { width: 135px; }
+.remembrance-vibration { display: flex; align-items: center; gap: 10px; margin-left: auto; color: #c8d6c7; font-size: 11px; }
+.remembrance-vibration small { display: block; margin-top: 4px; color: #91a99a; font-size: 9px; }
+.remembrance-vibration input { width: 18px; height: 18px; accent-color: #d1bd89; }
+.remembrance-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; margin-top: 25px; }
+.remembrance-actions .gold-button { border: 0; }
+.remembrance-status { min-height: 20px; margin: 15px 0 0; color: #d8c38e !important; font-size: 10px !important; }
+.remembrance-history-panel { position: sticky; top: 25px; }
+.remembrance-history-panel h2 { margin: 12px 0 20px; font-size: 35px; }
+.remembrance-empty { color: #9eb5a3 !important; font-size: 11px !important; line-height: 1.8; }
+.remembrance-history-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.remembrance-history-list li { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; padding: 15px 0; border-top: 1px solid #ffffff14; }
+.remembrance-history-list li > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.remembrance-history-list strong { color: #e4d2a5; font: 500 19px 'Cormorant Garamond', serif; }
+.remembrance-history-list li span { color: #b7c9b8; font-size: 10px; }
+.remembrance-history-list small { grid-column: 1; color: #8fa698; font-size: 9px; }
+.remembrance-history-list button { grid-column: 2; grid-row: 1 / 3; align-self: center; border: 0; background: transparent; color: #a9baaa; font-size: 21px; }
+.remembrance-privacy { margin: 20px 0; color: #8fa698 !important; font-size: 10px !important; }
+.remembrance-history-panel > a { color: #d8c38e; font-size: 10px; }
+.remembrance-history-panel > a span { margin-left: 8px; }
+[hidden] { display: none !important; }
+
+@media (max-width: 1000px) {
+  .prayer-tool-grid,
+  .remembrance-layout { grid-template-columns: 1fr; }
+  .remembrance-history-panel { position: static; }
+  .prayer-times-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .prayer-panel-heading { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 800px) {
+  .prayer-page,
+  .remembrance-page { padding-top: 125px; padding-bottom: 75px; }
+  .prayer-hero,
+  .remembrance-hero { padding-bottom: 35px; }
+  .prayer-hero-mark,
+  .remembrance-hero-mark { width: 105px; height: 105px; flex-basis: 105px; font-size: 45px; }
+}
+@media (max-width: 600px) {
+  .prayer-hero h1,
+  .remembrance-hero h1 { font-size: 53px; }
+  .prayer-hero-mark,
+  .remembrance-hero-mark { display: none; }
+  .prayer-tool-card,
+  .prayer-times-panel,
+  .remembrance-tool,
+  .remembrance-history-panel { padding: 22px 18px; }
+  .prayer-countdown { font-size: 48px; }
+  .prayer-settings { width: 100%; }
+  .prayer-settings label { flex: 1; min-width: 130px; }
+  .prayer-settings select { width: 100%; min-width: 0; }
+  .prayer-times-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prayer-page-links { flex-direction: column; gap: 13px; }
+  .remembrance-tool-heading { align-items: flex-start; flex-direction: column; }
+  .remembrance-arabic { font-size: 32px; }
+  .remembrance-orb { width: 165px; height: 165px; }
+  .remembrance-options { align-items: flex-start; flex-direction: column; }
+  .remembrance-vibration { margin-left: 0; }
+  .remembrance-actions { align-items: flex-start; flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qibla-needle,
+  .remembrance-progress > span { transition: none; }
+}

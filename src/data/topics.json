@@ -1,0 +1,110 @@
+[
+  {
+    "slug": "patience",
+    "name": "Patience",
+    "arabic": "الصبر",
+    "subtitle": "Finding strength in difficulty",
+    "description": "Patience is an invitation to stay steady, seek support, and make room for ease alongside difficulty.",
+    "reflection": "What is one small way you can seek patience and prayer today?",
+    "refs": [[2, 153], [3, 200], [94, 5]]
+  },
+  {
+    "slug": "gratitude",
+    "name": "Gratitude",
+    "arabic": "الشكر",
+    "subtitle": "Noticing the blessings around us",
+    "description": "Gratitude begins by noticing good things and responding with appreciation, not by ignoring difficulty.",
+    "reflection": "Name one blessing you often overlook and how you can acknowledge it.",
+    "refs": [[2, 152], [14, 7], [31, 12]]
+  },
+  {
+    "slug": "prayer",
+    "name": "Prayer",
+    "arabic": "الصلاة",
+    "subtitle": "Making space for connection",
+    "description": "Prayer is presented as a way to establish remembrance and create a deliberate pause in the day.",
+    "reflection": "Where could you make a little more space for prayer today?",
+    "refs": [[2, 45], [20, 14], [29, 45]]
+  },
+  {
+    "slug": "family",
+    "name": "Family",
+    "arabic": "الأسرة",
+    "subtitle": "Honouring those closest to us",
+    "description": "The Quran highlights care for parents and family relationships, including kindness in speech and action.",
+    "reflection": "What is one act of care you could offer your family this week?",
+    "refs": [[17, 23], [31, 14], [46, 15]]
+  },
+  {
+    "slug": "forgiveness",
+    "name": "Forgiveness",
+    "arabic": "المغفرة",
+    "subtitle": "Making room for a fresh start",
+    "description": "Forgiveness is presented as a path towards mercy, repentance, and a new beginning.",
+    "reflection": "What would a sincere act of repentance look like for you today?",
+    "refs": [[3, 133], [42, 25], [7, 23]]
+  },
+  {
+    "slug": "trust",
+    "name": "Trust in Allah",
+    "arabic": "التوكل",
+    "subtitle": "Relying with calm and purpose",
+    "description": "Trusting in Allah can accompany action and consultation; it is not a reason to abandon reasonable effort.",
+    "reflection": "What is one decision you can make with care while relying on Allah?",
+    "refs": [[3, 159], [65, 3], [2, 153]]
+  },
+  {
+    "slug": "kindness",
+    "name": "Kindness",
+    "arabic": "الإحسان",
+    "subtitle": "Care that reaches beyond us",
+    "description": "Kindness includes parents, relatives, orphans, neighbours, travellers, and people who are easy to overlook.",
+    "reflection": "Who could you notice or help with a small act of kindness today?",
+    "refs": [[4, 36], [31, 14], [49, 13]]
+  },
+  {
+    "slug": "knowledge",
+    "name": "Knowledge",
+    "arabic": "العلم",
+    "subtitle": "Learning with humility",
+    "description": "Knowledge is presented as a gift to seek and a responsibility to use with understanding and humility.",
+    "reflection": "What is one question you would like to learn about this week?",
+    "refs": [[20, 114], [58, 11], [2, 269]]
+  },
+  {
+    "slug": "honesty",
+    "name": "Honesty",
+    "arabic": "الصدق",
+    "subtitle": "Keeping truth in our words",
+    "description": "Honesty asks us to speak clearly, avoid mixing truth with falsehood, and use words with justice.",
+    "reflection": "Where can you be more truthful or careful with your words today?",
+    "refs": [[2, 42], [33, 70], [49, 13]]
+  },
+  {
+    "slug": "provision",
+    "name": "Provision",
+    "arabic": "الرزق",
+    "subtitle": "Receiving and sharing what is good",
+    "description": "Provision is a reminder to receive good things with gratitude and to consider how they are shared.",
+    "reflection": "How can you acknowledge and share the good provision in your life?",
+    "refs": [[2, 172], [14, 7], [65, 3]]
+  },
+  {
+    "slug": "hardship",
+    "name": "Hardship & ease",
+    "arabic": "العسر واليسر",
+    "subtitle": "Remembering that ease can come",
+    "description": "The repeated reminder of ease alongside hardship offers a gentle perspective on difficult moments.",
+    "reflection": "What is one small source of ease you can look for today?",
+    "refs": [[94, 5], [94, 6], [2, 153]]
+  },
+  {
+    "slug": "hereafter",
+    "name": "The Hereafter",
+    "arabic": "الآخرة",
+    "subtitle": "A perspective on choices",
+    "description": "Belief in the Hereafter invites reflection on accountability, hope, and the significance of small deeds.",
+    "reflection": "What is one choice today that you would like to make with the Hereafter in mind?",
+    "refs": [[2, 4], [99, 7], [99, 8]]
+  }
+]
