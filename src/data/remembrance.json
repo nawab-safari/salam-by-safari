@@ -1,0 +1,44 @@
+[
+  {
+    "id": "subhanallah",
+    "name": "Subhanallah",
+    "arabic": "سُبْحَانَ اللهِ",
+    "transliteration": "Subhanallah",
+    "translation": "Glory be to Allah"
+  },
+  {
+    "id": "alhamdulillah",
+    "name": "Alhamdulillah",
+    "arabic": "الْحَمْدُ لِلَّهِ",
+    "transliteration": "Alhamdulillah",
+    "translation": "Praise be to Allah"
+  },
+  {
+    "id": "allahu-akbar",
+    "name": "Allahu Akbar",
+    "arabic": "اللهُ أَكْبَرُ",
+    "transliteration": "Allahu Akbar",
+    "translation": "Allah is the Greatest"
+  },
+  {
+    "id": "tahlil",
+    "name": "La ilaha illa Allah",
+    "arabic": "لَا إِلَهَ إِلَّا اللهُ",
+    "transliteration": "La ilaha illa Allah",
+    "translation": "There is no god but Allah"
+  },
+  {
+    "id": "istighfar",
+    "name": "Astaghfirullah",
+    "arabic": "أَسْتَغْفِرُ اللهَ",
+    "transliteration": "Astaghfirullah",
+    "translation": "I seek forgiveness from Allah"
+  },
+  {
+    "id": "hawqala",
+    "name": "La hawla wa la quwwata illa billah",
+    "arabic": "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ",
+    "transliteration": "La hawla wa la quwwata illa billah",
+    "translation": "There is no might or power except with Allah"
+  }
+]

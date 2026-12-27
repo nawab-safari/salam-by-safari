@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { publicPaths } from './content-paths.mjs';
 
 const read = (path) => readFileSync(path, 'utf8');
 const html = read('index.html');
@@ -10,24 +11,20 @@ const modes = read('src/quran-modes.js');
 const musaad = read('src/musaad.js');
 const space = read('src/space.js');
 const seo = read('src/seo.js');
+const learn = read('src/learn.js');
+const discover = read('src/discover.js');
+const daily = read('src/daily.js');
+const explore = read('src/quran-explore.js');
+const routeData = read('src/route-data.js');
 const vercel = JSON.parse(read('vercel.json'));
 const siteUrl = 'https://salam-by-safari.vercel.app';
 const errors = [];
 
-const range = (length, toPath) => Array.from({ length }, (_, i) => toPath(i + 1));
-
 // The sitemap must contain exactly the public, crawlable path routes the app
-// serves: homepage, section landings, per-surah/parah reader and player pages,
-// and the 97 books of Sahih al-Bukhari. /space is personal and excluded.
-const expected = [
-  `${siteUrl}/`,
-  ...['/quran', '/quran/read', '/quran/listen', '/quran/listen/musaad', '/books', '/books/bukhari', '/topics'].map((p) => siteUrl + p),
-  ...range(114, (n) => `${siteUrl}/quran/read/surah/${n}`),
-  ...range(30, (n) => `${siteUrl}/quran/read/juz/${n}`),
-  ...range(114, (n) => `${siteUrl}/quran/listen/surah/${n}`),
-  ...range(30, (n) => `${siteUrl}/quran/listen/juz/${n}`),
-  ...range(97, (n) => `${siteUrl}/books/bukhari/${n}`),
-];
+// serves. The shared manifest includes the existing reader/player/library
+// routes and the learning, discovery, search, Surah-overview, Prayer, and Hadith
+// pages. /space and personal /remembrance data are excluded.
+const expected = publicPaths.map((path) => `${siteUrl}${path === '/' ? '/' : path}`);
 
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 
@@ -38,11 +35,17 @@ const extra = urls.filter((url) => !expected.includes(url));
 if (missing.length) errors.push(`sitemap.xml is missing ${missing.length} expected URL(s), e.g. ${missing.slice(0, 3).join(', ')}.`);
 if (extra.length) errors.push(`sitemap.xml contains ${extra.length} unexpected URL(s), e.g. ${extra.slice(0, 3).join(', ')}.`);
 if (urls.some((url) => url.includes('#'))) errors.push('sitemap.xml must not contain fragment URLs.');
-if (urls.some((url) => url.includes('/space'))) errors.push('sitemap.xml must not list the personal /space route.');
+const isPrivatePath = (url, path) => url === `${siteUrl}${path}` || url.startsWith(`${siteUrl}${path}/`);
+if (urls.some((url) => isPrivatePath(url, '/space'))) errors.push('sitemap.xml must not list the personal /space route.');
+if (urls.some((url) => isPrivatePath(url, '/remembrance'))) errors.push('sitemap.xml must not list private remembrance data.');
 
 if (!robots.includes('User-agent: *') || !robots.includes('Allow: /')) errors.push('robots.txt must allow public crawling.');
 if (!robots.includes('Disallow: /space')) errors.push('robots.txt must disallow the personal /space route.');
+if (!robots.includes('Disallow: /remembrance')) errors.push('robots.txt must disallow the private remembrance route.');
 if (!robots.includes(`Sitemap: ${siteUrl}/sitemap.xml`)) errors.push('robots.txt must declare the canonical sitemap URL.');
+for (const path of ['/learn', '/topics', '/quran/search', '/quran/surah', '/prayer', '/hadith']) {
+  if (!robots.includes(`Allow: ${path}`)) errors.push(`robots.txt must explicitly allow the public ${path} section.`);
+}
 
 if (!html.includes('<meta name="robots" content="index,follow"')) errors.push('index.html must permit indexing and following links.');
 if (!html.includes(`<link rel="canonical" href="${siteUrl}/"`)) errors.push('index.html must declare the canonical homepage.');
@@ -56,13 +59,15 @@ if (!html.includes('<noscript>')) errors.push('A noscript fallback with crawlabl
 
 if (!Array.isArray(vercel.rewrites) || !vercel.rewrites.some((r) => r.destination === '/index.html')) errors.push('vercel.json must rewrite all paths to /index.html so deep links resolve on refresh.');
 if (vercel.trailingSlash !== false) errors.push('vercel.json must set trailingSlash:false for canonical URL consistency.');
-const noindexHeader = (vercel.headers || []).some((h) => h.source === '/space' && (h.headers || []).some((x) => x.key === 'X-Robots-Tag' && x.value.includes('noindex')));
-if (!noindexHeader) errors.push('vercel.json must send X-Robots-Tag: noindex for /space.');
+for (const path of ['/space', '/remembrance']) {
+  const noindexHeader = (vercel.headers || []).some((h) => h.source === path && (h.headers || []).some((x) => x.key === 'X-Robots-Tag' && x.value.includes('noindex')));
+  if (!noindexHeader) errors.push(`vercel.json must send X-Robots-Tag: noindex for ${path}.`);
+}
 
 // Path routing instead of hash routing: fragments are not indexable pages.
-for (const [name, source] of [['main.js', main], ['books.js', books], ['quran-modes.js', modes], ['musaad.js', musaad], ['space.js', space]]) {
+for (const [name, source] of [['main.js', main], ['books.js', books], ['quran-modes.js', modes], ['musaad.js', musaad], ['space.js', space], ['learn.js', learn], ['discover.js', discover], ['daily.js', daily], ['quran-explore.js', explore], ['route-data.js', routeData]]) {
   if (/location\.hash\s*=\s*[^=]/.test(source)) errors.push(`src/${name} must not assign location.hash; use path navigation.`);
-  for (const fragment of ['href="#quran', 'href="#books', 'href="#topics', 'href="#space', 'href="#home']) {
+  for (const fragment of ['href="#quran', 'href="#books', 'href="#topics', 'href="#space', 'href="#home', 'href="#learn']) {
     if (source.includes(fragment)) errors.push(`src/${name} must use crawlable path links, found ${fragment}.`);
   }
 }
@@ -77,6 +82,21 @@ if (!seo.includes('canonical')) errors.push('seo.js must update the canonical UR
 if (!main.includes('/quran/read/')) errors.push('App routes must include /quran/read/ reader URLs.');
 if (!main.includes('/quran/listen/surah/')) errors.push('App routes must include /quran/listen/surah/ player URLs.');
 if (!books.includes('/books/bukhari/')) errors.push('App routes must include /books/bukhari/.');
+
+// Part 1 routes must stay connected to the router, views, and metadata.
+for (const path of ['/learn', '/learn/dua-adhkar', '/topics', '/quran/search']) {
+  if (!publicPaths.includes(path)) errors.push(`Public route manifest is missing ${path}.`);
+}
+if (!main.includes("path==='/learn'")) errors.push('main.js must recognize the Learn section.');
+if (!main.includes('learnView') || !main.includes('bindLearn')) errors.push('Learn views and bindings must be connected.');
+if (!discover.includes('parseTopicPath') || !main.includes('discoverView')) errors.push('Discover routes and views must be connected.');
+if (!daily.includes('dailyView') || !main.includes('dailyView')) errors.push('Daily reflection must be connected to the home page.');
+if (!explore.includes('searchQuran') || !main.includes('quranSearchView')) errors.push('Global Quran search must be connected.');
+if (!seo.includes('parseLearnPath') || !seo.includes('parseTopicPath')) errors.push('seo.js must resolve Learn and Discover metadata.');
+if (!publicPaths.includes('/prayer') || !publicPaths.includes('/hadith') || publicPaths.includes('/remembrance')) errors.push('Prayer and Hadith must be public; Remembrance must stay out of the sitemap.');
+if (!main.includes('prayerView') || !main.includes('bindPrayer') || !main.includes('remembranceView') || !main.includes('bindRemembrance')) errors.push('Part 2 views and bindings must be connected to the router.');
+if (!main.includes('hadithView') || !main.includes('bindHadith')) errors.push('Part 3 Hadith views and bindings must be connected to the router.');
+if (!seo.includes("path === '/prayer'") || !seo.includes("path === '/remembrance'") || !seo.includes("path === '/hadith'")) errors.push('seo.js must resolve Prayer, Remembrance, and Hadith metadata.');
 
 if (errors.length) {
   console.error('SEO validation failed:');

@@ -1,0 +1,240 @@
+{
+  "categories": [
+    {
+      "slug": "islam-101",
+      "title": "Islam 101",
+      "arabic": "الأساسيات",
+      "eyebrow": "START WITH THE BASICS",
+      "description": "A calm, beginner-friendly path through the foundations of faith, worship, and character.",
+      "longDescription": "Begin with the ideas that shape a Muslim life. Each lesson is a short introduction with Quran references and, where useful, a narration from Sahih al-Bukhari to read next.",
+      "icon": "✦",
+      "lessons": [
+        {
+          "slug": "tawhid",
+          "title": "The oneness of Allah",
+          "subtitle": "Understanding tawhid",
+          "summary": "Tawhid is the foundation of Islamic belief: Allah alone is worthy of worship, with no partners.",
+          "readingTime": "4 min read",
+          "sections": [
+            {
+              "heading": "One Lord, one worship",
+              "body": "The Quran repeatedly calls people to worship Allah alone. Tawhid is not only a verbal declaration; it shapes how a person understands God, makes decisions, and treats others."
+            },
+            {
+              "heading": "No partners, no equals",
+              "body": "Surah al-Ikhlas removes any comparison: Allah is one, self-sufficient, unborn, and without equal. Believers are invited to reflect on this in prayer and daily life."
+            }
+          ],
+          "keyPoints": [
+            "Worship is directed to Allah alone.",
+            "Allah has no partners or equals.",
+            "Tawhid gives faith its direction and purpose."
+          ],
+          "quranRefs": [[112, 1], [112, 2], [112, 3], [112, 4], [2, 255]]
+        },
+        {
+          "slug": "the-quran",
+          "title": "The Quran as guidance",
+          "subtitle": "A book to read with reflection",
+          "summary": "The Quran is presented as a book of guidance for people who seek to live with awareness of Allah.",
+          "readingTime": "4 min read",
+          "sections": [
+            {
+              "heading": "Read with context",
+              "body": "The verses in this app are starting points for reading, not a substitute for the surrounding passage. Opening a reference in the reader helps you see the words in sequence."
+            },
+            {
+              "heading": "Guidance for everyday life",
+              "body": "The Quran speaks about faith, character, family, hardship, and hope. A slow reading can make room for both understanding and personal reflection."
+            }
+          ],
+          "keyPoints": [
+            "The Quran is described as guidance.",
+            "Read references in their surrounding context.",
+            "Reflection can begin with a single verse."
+          ],
+          "quranRefs": [[2, 2], [13, 28], [20, 114]]
+        },
+        {
+          "slug": "five-pillars",
+          "title": "The five pillars",
+          "subtitle": "A summary of core practice",
+          "summary": "The five pillars are a widely used summary of the core practices of Islamic faith and worship.",
+          "readingTime": "5 min read",
+          "sections": [
+            {
+              "heading": "A framework for practice",
+              "body": "The narration in Sahih al-Bukhari lists the testimony of faith, prayer, obligatory charity, pilgrimage, and fasting in Ramadan. These are commonly introduced as the five pillars of Islam."
+            },
+            {
+              "heading": "Understand before you act",
+              "body": "The details and conditions of each practice are best learned from reliable scholars and your local mosque. This lesson is an introduction, not a ruling."
+            }
+          ],
+          "keyPoints": [
+            "Shahadah — testimony of faith.",
+            "Salah — prayer.",
+            "Zakat — obligatory charity.",
+            "Sawm — fasting in Ramadan.",
+            "Hajj — pilgrimage for those able."
+          ],
+          "quranRefs": [[2, 3], [22, 77]],
+          "hadithRefs": [{"book": 2, "number": 8}]
+        },
+        {
+          "slug": "character",
+          "title": "Character and kindness",
+          "subtitle": "Faith expressed in daily life",
+          "summary": "Islamic character is expressed through honesty, kindness, and care for other people.",
+          "readingTime": "4 min read",
+          "sections": [
+            {
+              "heading": "Small actions matter",
+              "body": "The Quran and the Prophet’s example both draw attention to moral character. Kindness can begin with speech, patience, and the way we treat people closest to us."
+            },
+            {
+              "heading": "Care without hierarchy",
+              "body": "Surah an-Nisa mentions care for parents, relatives, orphans, the needy, neighbors, and others. It is an invitation to notice people who are often overlooked."
+            }
+          ],
+          "keyPoints": [
+            "Character is a central part of the message.",
+            "Kindness includes speech and action.",
+            "Care extends beyond the immediate family."
+          ],
+          "quranRefs": [[68, 4], [4, 36], [49, 13]],
+          "hadithRefs": [{"book": 2, "number": 10}]
+        },
+        {
+          "slug": "the-hereafter",
+          "title": "Faith in the Hereafter",
+          "subtitle": "Accountability and hope",
+          "summary": "Belief in the Hereafter gives meaning to choices, accountability, and hope.",
+          "readingTime": "4 min read",
+          "sections": [
+            {
+              "heading": "A certain destination",
+              "body": "The Quran describes belief in the Hereafter alongside belief in revelation. It is a central part of the faith described in these introductory lessons."
+            },
+            {
+              "heading": "Each deed is seen",
+              "body": "Surah az-Zalzalah reminds readers that even small good and evil deeds will be seen. The passage encourages responsibility without presenting a complete explanation of the unseen."
+            }
+          ],
+          "keyPoints": [
+            "The Hereafter is a central article of faith.",
+            "Choices carry moral significance.",
+            "The Quran encourages reflection on accountability."
+          ],
+          "quranRefs": [[2, 4], [99, 7], [99, 8]]
+        }
+      ]
+    },
+    {
+      "slug": "seerah",
+      "title": "The Seerah",
+      "arabic": "السيرة",
+      "eyebrow": "A LIFE TO LEARN FROM",
+      "description": "Meet the Prophet Muhammad ﷺ through short, reflective lessons about his message and character.",
+      "longDescription": "The Seerah is the study of the Prophet’s life. These introductory lessons focus on broad, well-known themes and point readers toward primary references for further study.",
+      "icon": "☾",
+      "lessons": [
+        {
+          "slug": "the-prophet",
+          "title": "The Prophet Muhammad ﷺ",
+          "subtitle": "A messenger and an example",
+          "summary": "The Quran presents the Prophet Muhammad ﷺ as the Messenger of Allah and an excellent pattern for believers.",
+          "readingTime": "4 min read",
+          "sections": [
+            {
+              "heading": "A human example",
+              "body": "The Quran does not ask readers to look at the Prophet as a divine being. It presents him as a Messenger whose character and conduct can be studied with humility."
+            },
+            {
+              "heading": "An excellent pattern",
+              "body": "Surah al-Ahzab describes an excellent pattern in the Messenger of Allah for those who hope in Allah and the Last Day and remember Him often."
+            }
+          ],
+          "keyPoints": [
+            "The Prophet is presented as Allah’s Messenger.",
+            "His character is an example for believers.",
+            "The Seerah is a path of learning, not a replacement for the Quran."
+          ],
+          "quranRefs": [[33, 40], [33, 21], [68, 4]]
+        },
+        {
+          "slug": "first-revelation",
+          "title": "The beginning of revelation",
+          "subtitle": "Recite in the name of your Lord",
+          "summary": "The first revelations began with the command to recite in the name of the Lord who created.",
+          "readingTime": "4 min read",
+          "sections": [
+            {
+              "heading": "Creation and knowledge",
+              "body": "The opening verses of Surah al-Alaq move from creation to recitation and teaching by the pen. They introduce a message centred on the Lord and knowledge."
+            },
+            {
+              "heading": "A narration to read next",
+              "body": "Sahih al-Bukhari includes narrations about the beginning of revelation. Open the referenced narration to read the full account in Arabic and translation."
+            }
+          ],
+          "keyPoints": [
+            "The message begins with recitation.",
+            "Creation and knowledge are highlighted.",
+            "Primary narrations provide further context."
+          ],
+          "quranRefs": [[96, 1], [96, 2], [96, 3], [96, 4], [96, 5]],
+          "hadithRefs": [{"book": 1, "number": 2}]
+        },
+        {
+          "slug": "hijrah",
+          "title": "The Hijrah to Madinah",
+          "subtitle": "A new chapter for the community",
+          "summary": "The Hijrah was the migration of the Prophet ﷺ and his companions from Makkah to Madinah, marking a new chapter for the Muslim community.",
+          "readingTime": "4 min read",
+          "sections": [
+            {
+              "heading": "A historical turning point",
+              "body": "The Hijrah is a well-known event in Islamic history. This short overview does not attempt to provide a detailed chronology; read a reliable Seerah for the events and their context."
+            },
+            {
+              "heading": "A verse of reflection",
+              "body": "Surah al-Anfal recalls the early believers as a small and oppressed group and speaks of Allah’s support and provision. It can be read alongside the historical lesson."
+            }
+          ],
+          "keyPoints": [
+            "The Hijrah was a migration to Madinah.",
+            "It marks an important moment in Islamic history.",
+            "Detailed events require a reliable Seerah source."
+          ],
+          "quranRefs": [[8, 26]],
+          "sourceNote": "Historical overview only; consult a reliable Seerah for detailed chronology."
+        },
+        {
+          "slug": "character-example",
+          "title": "Character as a message",
+          "subtitle": "Learning from conduct",
+          "summary": "The Seerah invites readers to look beyond events and learn from character: truthfulness, mercy, patience, and responsibility.",
+          "readingTime": "4 min read",
+          "sections": [
+            {
+              "heading": "More than a biography",
+              "body": "A biography records events; the Seerah also invites reflection on how a person lived those events. The Quran highlights the Prophet’s moral character."
+            },
+            {
+              "heading": "A practical example",
+              "body": "A narration in Sahih al-Bukhari connects being Muslim with avoiding harm through one’s tongue and hands. It offers a simple lens for reflecting on everyday conduct."
+            }
+          ],
+          "keyPoints": [
+            "Character is part of the Seerah.",
+            "Everyday conduct can reflect the message.",
+            "Read narrations in their full context."
+          ],
+          "quranRefs": [[68, 4], [33, 21]],
+          "hadithRefs": [{"book": 2, "number": 10}]
+        }
+      ]
+    }
+  ]
+}

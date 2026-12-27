@@ -1,0 +1,53 @@
+[
+  {
+    "id": "intention",
+    "type": "hadith",
+    "title": "Intention shapes the action",
+    "summary": "Begin with sincerity and let your intention guide what you do.",
+    "quote": "The reward of deeds depends upon the intentions and every person will get the reward according to what he has intended.",
+    "hadithRef": {"book": 1, "number": 1}
+  },
+  {
+    "id": "ease",
+    "type": "quran",
+    "title": "With hardship comes ease",
+    "summary": "A gentle reminder to look for ease alongside difficulty.",
+    "quranRef": [94, 5]
+  },
+  {
+    "id": "remembrance",
+    "type": "quran",
+    "title": "Hearts find assurance",
+    "summary": "Remembrance can bring a moment of stillness to a busy day.",
+    "quranRef": [13, 28]
+  },
+  {
+    "id": "guidance",
+    "type": "quran",
+    "title": "A prayer for guidance",
+    "summary": "Ask for direction one step at a time.",
+    "quranRef": [1, 6]
+  },
+  {
+    "id": "parents",
+    "type": "hadith",
+    "title": "Care begins at home",
+    "summary": "Kindness to parents is a reminder of the value of family.",
+    "quote": "To be good and dutiful to your parents",
+    "hadithRef": {"book": 9, "number": 527}
+  },
+  {
+    "id": "patience",
+    "type": "quran",
+    "title": "Seek help with patience",
+    "summary": "Prayer and patience can accompany difficult moments.",
+    "quranRef": [2, 153]
+  },
+  {
+    "id": "knowledge",
+    "type": "quran",
+    "title": "A prayer for knowledge",
+    "summary": "Learning can begin with a simple request for understanding.",
+    "quranRef": [20, 114]
+  }
+]
