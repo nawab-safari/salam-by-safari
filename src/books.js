@@ -1,24 +1,39 @@
 import { isSaved, toggleSaved } from './space.js';
 import { copyText } from './utils.js';
 import { hadithUrl, loadHadithBook } from './hadith-data.js';
+import { isNarrationId, normalizePath } from './route-data.js';
+import { applyRouteMeta } from './seo.js';
+import { notFoundView } from './not-found.js';
 import index from './data/bukhari-index.json';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const partCards=items=>items.map(book=>`<a href="/books/bukhari/${book.id}" class="part-card"><span class="part-number">${String(book.id).padStart(2,'0')}</span><span class="part-info"><small>BOOK ${book.id}</small><strong>${esc(book.name)}</strong><span>${book.count} narrations</span></span><span class="part-arrow">↗</span></a>`).join('') || '<p class="no-results">No books found. Try a different search.</p>';
 export function booksView(path){
+ path=normalizePath(path);
  const match=path.match(/^\/books\/bukhari\/(\d+)(?:\/([^/]+))?$/);const book=match&&index.find(b=>b.id===Number(match[1]));
- if(match&&!book)return `<main class="books-page section"><a class="back-link" href="/books/bukhari">← All books</a><h1>Book not found.</h1></main>`;
+ const validNarration=!match||match[2]===undefined||isNarrationId(match[2]);
+ if(match&&(!book||!validNarration))return notFoundView();
  if(book)return `<main class="books-page hadith-page section"><a class="back-link" href="/books/bukhari">← All books of Sahih al-Bukhari</a><div class="hadith-heading"><div><div class="eyebrow">SAHIH AL-BUKHARI &nbsp; / &nbsp; BOOK ${book.id} <span>✦</span></div><h1>${esc(book.name)}<em>.</em></h1><p>${book.count} narrations in this book · Arabic, English & Urdu</p></div><div class="heading-number">${String(book.id).padStart(2,'0')}</div></div><div class="source-note">Texts are from the <a href="https://github.com/fawazahmed0/hadith-api" target="_blank" rel="noopener noreferrer">Hadith API editions ↗</a>. Some translations or book references are missing in the source; these are marked below.</div><div id="hadith-list" aria-live="polite"><div class="loading">Preparing the narrations…</div></div></main>`;
  if(path.startsWith('/books/bukhari'))return `<main class="books-page section"><a class="back-link" href="/books">← Back to library</a><div class="book-list-heading"><div><div class="eyebrow">THE HADITH COLLECTION <span>✦</span></div><h1>Explore the <em>books.</em></h1><p>Browse the 97 books of Sahih al-Bukhari, organized by subject in this edition.</p></div><div class="list-count"><strong>97</strong><span>BOOKS TO EXPLORE</span></div></div><div class="books-toolbar"><div><span class="eyebrow">SAHIH AL-BUKHARI</span><h2>Choose a book<span class="gold-dot">.</span></h2></div><label class="search book-search"><span>⌕</span><input id="book-search" placeholder="Search by title or number..." aria-label="Search books"></label></div><a class="ghost-button hadith-search-link" href="/hadith">Search all 7,589 narrations <span>↗</span></a><div class="parts-grid" id="parts-grid">${partCards(index)}</div><div class="collection-end"><span>✦</span> KNOWLEDGE FOR THE JOURNEY <span>✦</span></div></main>`;
  return `<main class="books-page section"><div class="books-intro"><div class="eyebrow">THE SALAM LIBRARY <span>✦</span></div><h1>Words that <em>guide.</em></h1><p>A place to explore timeless knowledge, thoughtfully brought together for your journey.</p></div><div class="books-label"><span>THE COLLECTION</span><span>CURATED FOR REFLECTION &nbsp; ✦</span></div><a class="cinema-card" href="/books/bukhari" aria-label="Explore Sahih al-Bukhari"><div class="cinema-image"><img src="/bukhari.png" alt="Ornately decorated green book"/><span class="image-shine"></span><span class="image-caption">THE HADITH COLLECTION &nbsp; / &nbsp; 01</span></div><div class="cinema-content"><div class="eyebrow">A TIMELESS COLLECTION <span>✦</span></div><h2>Sahih <em>al-Bukhari.</em></h2><p>Journey through the sayings and traditions of the Prophet Muhammad ﷺ, collected by Imam al-Bukhari. Explore the collection by book, with Arabic text alongside English and Urdu translations.</p><div class="cinema-meta"><span><strong>97</strong> BOOKS</span><span><strong>03</strong> LANGUAGES</span><span><strong>01</strong> COLLECTION</span></div><span class="cinema-link">EXPLORE THE COLLECTION <span>↗</span></span></div></a><div class="library-footnote"><span>✳</span><p>Take your time. Every journey of knowledge begins with a single step. <a href="/hadith">Search all narrations ↗</a></p></div></main>`;
 }
 export function bindBooks(path){
+ path=normalizePath(path);
  const search=document.querySelector('#book-search');if(search)search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();document.querySelector('#parts-grid').innerHTML=partCards(index.filter(b=>`${b.id} ${b.name}`.toLowerCase().includes(q)))});
- const match=path.match(/^\/books\/bukhari\/(\d+)(?:\/([^/]+))?$/);if(!match)return;const book=index.find(b=>b.id===Number(match[1]));if(!book)return;
+ const match=path.match(/^\/books\/bukhari\/(\d+)(?:\/([^/]+))?$/);if(!match)return;const book=index.find(b=>b.id===Number(match[1]));if(!book||(match[2]!==undefined&&!isNarrationId(match[2])))return;
  const target=document.querySelector('#hadith-list');if(!target)return;let page=0;const pageSize=10;
  loadHadithBook(book.id).then(data=>{
   if(!target.isConnected)return;
-  let selected=null;if(match[2]){try{selected=decodeURIComponent(match[2])}catch{selected=null}const at=data.findIndex(h=>String(h.number)===selected);if(at>=0)page=Math.floor(at/pageSize)}
+  let selected=null;if(match[2]){try{selected=decodeURIComponent(match[2])}catch{selected=null}}
+  const selectedIndex=selected===null?-1:data.findIndex(h=>String(h.number)===selected);
+  if(match[2]&&selectedIndex<0){
+   const currentMain=document.querySelector('#app main');
+   if(currentMain)currentMain.outerHTML=notFoundView();
+   applyRouteMeta(path,{forceNotFound:true});
+   return;
+  }
+  if(match[2]&&selectedIndex>=0)applyRouteMeta(path,{narrationValid:true});
+  if(selectedIndex>=0)page=Math.floor(selectedIndex/pageSize);
   function show(){const start=page*pageSize;target.innerHTML=`<div class="hadith-results"><span>SHOWING ${start+1}–${Math.min(start+pageSize,data.length)} OF ${data.length}</span><span>BOOK ${book.id} &nbsp; ✦ &nbsp; SAHIH AL-BUKHARI</span></div>${data.slice(start,start+pageSize).map(h=>`<article class="hadith-card" data-hadith="${esc(h.number)}"><div class="hadith-meta"><span>HADITH ${esc(h.number)} <button class="hadith-save" data-save-hadith="${esc(h.number)}" aria-pressed="${isSaved('hadith',`${book.id}/${h.number}`)}">${isSaved('hadith',`${book.id}/${h.number}`)?'♥ Saved':'♡ Save'}</button></span><span>${h.reference===null?'BOOK REFERENCE NOT PROVIDED':`BOOK ${book.id} · HADITH ${esc(h.reference)}`}</span></div><div class="hadith-card-tools"><button type="button" data-copy-hadith="${book.id}/${h.number}">Copy</button><a href="${esc(hadithUrl(book.id,h.number))}">Permalink ↗</a></div><div class="hadith-language">ARABIC &nbsp; / &nbsp; العربية</div>${h.arabic?`<p class="hadith-arabic" lang="ar" dir="rtl">${esc(h.arabic)}</p>`:'<p class="missing">Arabic text unavailable in this source.</p>'}<div class="translation-grid"><div><div class="hadith-language">ENGLISH TRANSLATION</div><p class="hadith-english">${h.english?esc(h.english):'<span class="missing">English translation unavailable in this source.</span>'}</p></div><div><div class="hadith-language">URDU TRANSLATION &nbsp; / &nbsp; اردو ترجمہ</div>${h.urdu?`<p class="hadith-urdu" lang="ur" dir="rtl">${esc(h.urdu)}</p>`:'<p class="missing">Urdu translation unavailable in this source.</p>'}</div></div></article>`).join('')}<div class="hadith-pagination"><button id="prev-page" ${page===0?'disabled':''}>← Previous</button><span>Page ${page+1} of ${Math.ceil(data.length/pageSize)}</span><button id="next-page" ${(page+1)*pageSize>=data.length?'disabled':''}>Next →</button></div>`;
   target.querySelectorAll('[data-save-hadith]').forEach(b=>b.onclick=()=>{const id=`${book.id}/${b.dataset.saveHadith}`;const saved=toggleSaved({kind:'hadith',id,label:`Book ${book.id} · Hadith ${b.dataset.saveHadith}`});if(saved===null){alert('Could not update saved items. Please check browser storage.');return}b.textContent=saved?'♥ Saved':'♡ Save';b.setAttribute('aria-pressed',String(saved))});
   const records=new Map(data.map(h=>[`${book.id}/${h.number}`,h]));

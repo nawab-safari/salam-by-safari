@@ -12,10 +12,32 @@ export const getTopic = slug => topics.find(topic => topic.slug === slug) || nul
 export const getDua = slug => duas.find(dua => dua.slug === slug) || null;
 export const getSurah = number => quran[number - 1] || null;
 
-const cleanPath = path => {
-  const clean = String(path ?? '').split(/[?#]/)[0].replace(/\/+$/, '');
-  return clean || '/';
+export const isNarrationId = value => /^\d+(?:\.\d+)?$/.test(String(value ?? ''));
+
+const canonicalInteger = value => value.replace(/^0+(?=\d)/, '');
+const canonicalNarration = value => {
+  if (!isNarrationId(value)) return value;
+  const [whole, fraction] = value.split('.');
+  return fraction === undefined ? canonicalInteger(whole) : `${canonicalInteger(whole)}.${fraction}`;
 };
+
+// Keep one canonical form for every route that uses a numeric identifier.
+// Leading-zero aliases should replace the current history entry, not create a
+// second indexable URL. Narration identifiers may be decimal (for example
+// 402.2), so only the integer part is normalized.
+export function normalizePath(path) {
+  const clean = String(path ?? '/').split(/[?#]/)[0].replace(/\/+$/, '') || '/';
+  let match = clean.match(/^(\/quran\/(?:read|listen)\/(?:surah|juz)\/)(\d+)$/);
+  if (match) return `${match[1]}${canonicalInteger(match[2])}`;
+  match = clean.match(/^\/books\/bukhari\/(\d+)(?:\/([^/]+))?$/);
+  if (match) {
+    const narration = match[2] === undefined ? '' : `/${canonicalNarration(match[2])}`;
+    return `/books/bukhari/${canonicalInteger(match[1])}${narration}`;
+  }
+  return clean;
+}
+
+const cleanPath = normalizePath;
 
 // A null result means that the path is not a valid public Learn route. The
 // caller can distinguish an unknown /learn/* URL and render a noindex 404.

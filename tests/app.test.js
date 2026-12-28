@@ -282,4 +282,55 @@ describe('seo routing', () => {
     expect(document.querySelector('.reader')).toBeNull();
     expect(document.querySelector('meta[name="robots"]').getAttribute('content')).toBe('noindex');
   });
+  it('canonicalizes duplicate numeric URL variants without extra history entries', async () => {
+    injectHead();
+    const before = history.length;
+    await navigate('/quran/read/surah/01');
+    expect(location.pathname).toBe('/quran/read/surah/1');
+    expect(history.length).toBe(before + 1);
+    expect(document.querySelector('link[rel="canonical"]').href).toBe('https://salam-by-safari.vercel.app/quran/read/surah/1');
+
+    vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+    await navigate('/quran/listen/surah/01');
+    expect(location.pathname).toBe('/quran/listen/surah/1');
+    expect(document.querySelector('link[rel="canonical"]').href).toBe('https://salam-by-safari.vercel.app/quran/listen/surah/1');
+
+    await navigate('/quran/listen/surah/1/?view=full');
+    expect(location.pathname).toBe('/quran/listen/surah/1');
+    expect(location.search).toBe('?view=full');
+    expect(document.querySelector('link[rel="canonical"]').href).toBe('https://salam-by-safari.vercel.app/quran/listen/surah/1');
+
+    await navigate('/books/bukhari/01/01');
+    expect(location.pathname).toBe('/books/bukhari/1/1');
+    expect(document.querySelector('link[rel="canonical"]').href).toBe('https://salam-by-safari.vercel.app/books/bukhari/1/1');
+  });
+  it('marks invalid book and narration deep links noindex', async () => {
+    injectHead();
+    await navigate('/books/bukhari/1/abc');
+    expect(document.querySelector('.not-found-page')).not.toBeNull();
+    expect(document.querySelector('meta[name="robots"]').content).toBe('noindex');
+
+    await navigate('/books/bukhari/1/999');
+    expect(document.querySelector('meta[name="robots"]').content).toBe('noindex');
+    await vi.waitFor(() => expect(document.querySelector('.not-found-page')).not.toBeNull());
+    expect(document.querySelector('meta[name="robots"]').content).toBe('noindex');
+
+    await navigate('/books/bukhari/999');
+    expect(document.querySelector('.not-found-page')).not.toBeNull();
+    expect(document.querySelector('meta[name="robots"]').content).toBe('noindex');
+  });
+  it('keeps valid decimal Hadith permalinks indexable with specific metadata', async () => {
+    injectHead();
+    await navigate('/books/bukhari/8/402.2');
+    await vi.waitFor(() => expect(document.querySelector('[data-hadith="402.2"]')).not.toBeNull());
+    expect(document.querySelector('meta[name="robots"]').content).toBe('index,follow');
+    expect(document.title).toContain('Hadith 402.2');
+    expect(document.querySelector('link[rel="canonical"]').href).toBe('https://salam-by-safari.vercel.app/books/bukhari/8/402.2');
+
+    localStorage.setItem('salam-saved', JSON.stringify([{ kind: 'hadith', id: '8/402.2', label: 'Prayers · Hadith 402.2' }]));
+    await navigate('/space');
+    click('.saved-open');
+    expect(location.pathname).toBe('/books/bukhari/8/402.2');
+  });
 });
