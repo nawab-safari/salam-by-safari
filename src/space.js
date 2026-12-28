@@ -1,4 +1,5 @@
 import { PRAYER_METHODS, calculatePrayerTimes, formatPrayerTime } from './prayer-utils.js';
+import { isNarrationId } from './route-data.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const prayerMethodOptions=()=>PRAYER_METHODS.map(method=>`<option value="${method.id}">${method.label}</option>`).join('');
@@ -31,7 +32,7 @@ export function bindSpace({openVerse,refresh,navigate}){
   }
   if(item.kind==='hadith'){
    const [book,number]=String(item.id).split('/');
-   if(/^\d+$/.test(book)&&/^\d+$/.test(number))navigate(`/books/bukhari/${book}/${number}`);
+   if(/^\d+$/.test(book)&&isNarrationId(number))navigate(`/books/bukhari/${book}/${number}`);
   }
  };
  const renderSaved=()=>{

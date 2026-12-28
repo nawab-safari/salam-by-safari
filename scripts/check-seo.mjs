@@ -30,6 +30,18 @@ const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[
 
 if (!sitemap.includes('<urlset') || !sitemap.includes('</urlset>')) errors.push('sitemap.xml must contain a complete urlset.');
 if (new Set(urls).size !== urls.length) errors.push('sitemap.xml contains duplicate URLs.');
+if (new Set(publicPaths).size !== publicPaths.length) errors.push('The public route manifest contains duplicate paths.');
+if (urls.length > 50000) errors.push('sitemap.xml exceeds the 50,000-URL sitemap limit.');
+const urlEntries = sitemap.match(/<url>[\s\S]*?<\/url>/g) || [];
+if (urlEntries.length !== urls.length || urlEntries.some((entry) => (entry.match(/<loc>/g) || []).length !== 1)) errors.push('sitemap.xml must contain exactly one loc element per url entry.');
+for (const url of urls) {
+  let parsed;
+  try { parsed = new URL(url); } catch { errors.push(`sitemap.xml contains an invalid URL: ${url}`); continue; }
+  if (parsed.protocol !== 'https:' || parsed.host !== new URL(siteUrl).host) errors.push(`sitemap.xml must use the canonical HTTPS host: ${url}`);
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) errors.push(`sitemap.xml must not contain credentials, queries, or fragments: ${url}`);
+  if (parsed.pathname !== '/' && parsed.pathname.endsWith('/')) errors.push(`sitemap.xml contains a trailing-slash URL: ${url}`);
+  if (/(?:^|\/)0\d+(?:\.\d+)?(?:\/|$)/.test(parsed.pathname)) errors.push(`sitemap.xml contains a non-canonical leading-zero URL: ${url}`);
+}
 const missing = expected.filter((url) => !urls.includes(url));
 const extra = urls.filter((url) => !expected.includes(url));
 if (missing.length) errors.push(`sitemap.xml is missing ${missing.length} expected URL(s), e.g. ${missing.slice(0, 3).join(', ')}.`);

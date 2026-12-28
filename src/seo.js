@@ -4,10 +4,11 @@
 import quran from './data/quran.json';
 import index from './data/bukhari-index.json';
 import { juzNames } from './quran-meta.js';
-import { topics, parseLearnPath, parseTopicPath, parseSurahDetailPath } from './route-data.js';
+import { topics, parseLearnPath, parseTopicPath, parseSurahDetailPath, normalizePath, isNarrationId } from './route-data.js';
 
 export const SITE = 'https://salam-by-safari.vercel.app';
 const BRAND = 'Salam by Safari';
+const validatedNarrations = new Set();
 const HOME_DESCRIPTION = 'A calm Quran and reflection space by Safari. Explore all 114 Surahs and 30 Parahs, introductory Islam and Seerah lessons, Quranic themes and duas, Sahih al-Bukhari, and personal reading tools.';
 
 const metaByName = name => document.querySelector(`meta[name="${name}"]`);
@@ -188,12 +189,12 @@ function resolve(path) {
   if (match) {
     const n = Number(match[1]);
     const book = n >= 1 && n <= 97 ? index[n - 1] : null;
-    if (!book) return notFound();
-    const narration = match[2] && /^\d+$/.test(match[2]) ? match[2] : null;
+    const narration = match[2] ?? null;
+    if (!book || (narration !== null && !isNarrationId(narration))) return notFound();
     return {
-      title: `Sahih al-Bukhari Book ${book.id}: ${truncate(book.name, 30)}${narration ? ` · Hadith ${narration}` : ''} | ${BRAND}`,
-      description: `Sahih al-Bukhari Book ${book.id} — ${book.name}: ${book.count} narrations in Arabic with English and Urdu translations.${narration ? ` Open narration ${narration} with source text and translations.` : ''}`,
-      breadcrumbs: [home, crumb('Books', '/books'), crumb('Sahih al-Bukhari', '/books/bukhari'), crumb(`Book ${book.id}`, `/books/bukhari/${book.id}`), ...(narration ? [crumb(`Hadith ${narration}`, path)] : [])],
+      title: `Sahih al-Bukhari Book ${book.id}: ${truncate(book.name, 30)}${narration !== null ? ` · Hadith ${narration}` : ''} | ${BRAND}`,
+      description: `Sahih al-Bukhari Book ${book.id} — ${book.name}: ${book.count} narrations in Arabic with English and Urdu translations.${narration !== null ? ` Open narration ${narration} with source text and translations.` : ''}`,
+      breadcrumbs: [home, crumb('Books', '/books'), crumb('Sahih al-Bukhari', '/books/bukhari'), crumb(`Book ${book.id}`, `/books/bukhari/${book.id}`), ...(narration !== null ? [crumb(`Hadith ${narration}`, path)] : [])],
     };
   }
   const learn = parseLearnPath(path);
@@ -262,9 +263,18 @@ function setBreadcrumbs(items) {
   });
 }
 
-export function applyRouteMeta(path) {
-  const route = resolve(path);
-  const url = SITE + (path === '/' ? '/' : path);
+export function applyRouteMeta(path, { forceNotFound = false, narrationValid = false, narrationPending = false } = {}) {
+  const cleanPath = normalizePath(path);
+  if (narrationValid) validatedNarrations.add(cleanPath);
+  if (forceNotFound) validatedNarrations.delete(cleanPath);
+  let route = forceNotFound ? notFound() : resolve(cleanPath);
+  const narrationMatch = cleanPath.match(/^\/books\/bukhari\/\d+\/([^/]+)$/);
+  if (!forceNotFound && narrationPending && narrationMatch && isNarrationId(narrationMatch[1]) && !validatedNarrations.has(cleanPath)) {
+    // A narration URL is not indexable until its bundled record confirms that
+    // the identifier exists. The book loader calls this again with validation.
+    route = { ...route, noindex: true };
+  }
+  const url = SITE + (cleanPath === '/' ? '/' : cleanPath);
   document.title = route.title;
   setContent(metaByName('description'), route.description);
   setContent(metaByName('robots'), route.noindex ? 'noindex' : 'index,follow');
