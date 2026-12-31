@@ -1,15 +1,21 @@
 import { PRAYER_METHODS, calculatePrayerTimes, formatPrayerTime } from './prayer-utils.js';
-import { isNarrationId } from './route-data.js';
+import { getVersePosition, isNarrationId } from './route-data.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const prayerMethodOptions=()=>PRAYER_METHODS.map(method=>`<option value="${method.id}">${method.label}</option>`).join('');
 export function get(key, fallback){try{const value=JSON.parse(localStorage.getItem('salam-'+key));if(value==null)return fallback;if(Array.isArray(fallback))return Array.isArray(value)?value.filter(x=>x&&typeof x==='object'):fallback;if(typeof value!==typeof fallback && fallback!==null)return fallback;return value}catch{return fallback}}
 export function set(key,value){try{localStorage.setItem('salam-'+key,JSON.stringify(value));return true}catch{return false}}
+export function getLastRead(){
+ const value=get('last-read',null);
+ if(!value||typeof value!=='object'||Array.isArray(value))return null;
+ const position=getVersePosition(value.surah,value.ayah);
+ return position?{...value,...position}:null;
+}
 export function isSaved(kind,id){return get('saved',[]).some(x=>x.kind===kind&&x.id===id)}
 export function toggleSaved(item){const list=get('saved',[]);const found=list.findIndex(x=>x.kind===item.kind&&x.id===item.id);if(found>=0)list.splice(found,1);else list.unshift(item);if(!set('saved',list))return null;return found<0}
-export function dashboard(){let hijri='';try{hijri=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(new Date())}catch{hijri='Hijri date unavailable'}const last=get('last-read',null);return `<section class="dashboard section"><div class="dash-heading"><div><div class="eyebrow">YOUR SPACE, YOUR PACE <span>✦</span></div><h2>A little moment of <em>stillness.</em></h2><p>Everything you need to return to what matters.</p></div><div class="hijri-date"><span>☾ &nbsp; TODAY</span><strong>${esc(hijri)}</strong><small>Calendar date may vary by location</small></div></div><div class="dash-grid"><div class="dash-card journey-card"><span class="dash-icon">✧</span><span class="dash-kicker">YOUR READING JOURNEY</span><h3>${last?'Pick up where you left off.':'Begin your journey.'}</h3><p>${last?esc(last.label):'Open the Quran and use ‘Mark read’ to save your place.'}</p><button class="dash-action" id="resume-reading">${last?'CONTINUE READING':'OPEN THE QURAN'} <span>↗</span></button></div><div class="dash-card prayer-card"><span class="dash-icon">☼</span><span class="dash-kicker">PRAYER TIMES</span><h3>Find your rhythm.</h3><p id="prayer-status">Use your location to calculate today’s prayer times on this device.</p><div id="prayer-results"></div><div class="prayer-options"><label>Method <select id="prayer-method">${prayerMethodOptions()}</select></label><label>Asr <select id="prayer-madhab"><option value="Shafi">Standard</option><option value="Hanafi">Hanafi</option></select></label></div><button class="dash-action" id="get-prayers">USE MY LOCATION <span>↗</span></button><a class="prayer-full-link" href="/prayer">OPEN FULL PRAYER TOOLS ↗</a><small class="prayer-disclaimer">Estimates in your device time zone; verify with your local mosque.</small></div><a class="dash-card saved-card" href="/space"><span class="dash-icon">♡</span><span class="dash-kicker">YOUR PERSONAL SPACE</span><h3>Keep what moves you.</h3><p>Saved verses, hadith, reflections and a little space for remembrance.</p><span class="dash-action">VISIT MY SPACE <span>↗</span></span></a></div></section>`}
+export function dashboard(){let hijri='';try{hijri=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(new Date())}catch{hijri='Hijri date unavailable'}const last=getLastRead();return `<section class="dashboard section"><div class="dash-heading"><div><div class="eyebrow">YOUR SPACE, YOUR PACE <span>✦</span></div><h2>A little moment of <em>stillness.</em></h2><p>Everything you need to return to what matters.</p></div><div class="hijri-date"><span>☾ &nbsp; TODAY</span><strong>${esc(hijri)}</strong><small>Calendar date may vary by location</small></div></div><div class="dash-grid"><div class="dash-card journey-card"><span class="dash-icon">✧</span><span class="dash-kicker">YOUR READING JOURNEY</span><h3>${last?'Pick up where you left off.':'Begin your journey.'}</h3><p>${last?esc(last.label):'Open the Quran and use ‘Mark read’ to save your place.'}</p><button class="dash-action" id="resume-reading">${last?'CONTINUE READING':'OPEN THE QURAN'} <span>↗</span></button></div><div class="dash-card prayer-card"><span class="dash-icon">☼</span><span class="dash-kicker">PRAYER TIMES</span><h3>Find your rhythm.</h3><p id="prayer-status">Use your location to calculate today’s prayer times on this device.</p><div id="prayer-results"></div><div class="prayer-options"><label>Method <select id="prayer-method">${prayerMethodOptions()}</select></label><label>Asr <select id="prayer-madhab"><option value="Shafi">Standard</option><option value="Hanafi">Hanafi</option></select></label></div><button class="dash-action" id="get-prayers">USE MY LOCATION <span>↗</span></button><a class="prayer-full-link" href="/prayer">OPEN FULL PRAYER TOOLS ↗</a><small class="prayer-disclaimer">Estimates in your device time zone; verify with your local mosque.</small></div><a class="dash-card saved-card" href="/space"><span class="dash-icon">♡</span><span class="dash-kicker">YOUR PERSONAL SPACE</span><h3>Keep what moves you.</h3><p>Saved verses, hadith, reflections and a little space for remembrance.</p><span class="dash-action">VISIT MY SPACE <span>↗</span></span></a></div></section>`}
 export function spaceView(){
- const saved=get('saved',[]),notes=get('notes',[]),last=get('last-read',null);
+ const saved=get('saved',[]),notes=get('notes',[]),last=getLastRead();
  const hadithCount=saved.filter(item=>item.kind==='hadith').length;
  const rounds=get('remembrance-history',[]).length;
  const tasbih=Number(get('tasbih',0));
@@ -26,8 +32,9 @@ export function bindSpace({openVerse,refresh,navigate}){
  const savedList=root.querySelector('#saved-list');
  const openSaved=item=>{
   if(item.kind==='quran'){
-   const [surah,ayah]=String(item.id).split(':').map(Number);
-   if(Number.isInteger(surah)&&Number.isInteger(ayah)&&surah>=1&&surah<=114&&ayah>=1)openVerse(surah,ayah);
+   const match=String(item.id).match(/^(\d+):(\d+)$/);
+   const position=match&&getVersePosition(match[1],match[2]);
+   if(position)openVerse(position.surah,position.ayah);
    return;
   }
   if(item.kind==='hadith'){
@@ -71,7 +78,7 @@ export function bindSpace({openVerse,refresh,navigate}){
   }catch{showLibraryStatus('Export is unavailable in this browser. Please try a current browser.')}
  };
  const resume=root.querySelector('#library-resume');
- if(resume)resume.onclick=()=>{const last=get('last-read',null);if(last&&Number(last.surah)>=1&&Number(last.surah)<=114&&Number(last.ayah)>=1&&Number.isInteger(Number(last.surah))&&Number.isInteger(Number(last.ayah)))openVerse(Number(last.surah),Number(last.ayah));else navigate('/quran')};
+ if(resume)resume.onclick=()=>{const last=getLastRead();if(last)openVerse(last.surah,last.ayah);else navigate('/quran')};
  const form=root.querySelector('#journal-form');
  if(form)form.onsubmit=event=>{
   event.preventDefault();const text=form.querySelector('textarea').value.trim();if(!text)return;
@@ -91,7 +98,7 @@ export function bindSpace({openVerse,refresh,navigate}){
 }
 export function bindDashboard({resume,navigate}){
  const btn=document.querySelector('#resume-reading');
- if(btn)btn.onclick=()=>{const last=get('last-read',null);if(last)resume(last);else navigate('/quran')};
+ if(btn)btn.onclick=()=>{const last=getLastRead();if(last)resume(last);else navigate('/quran')};
  const button=document.querySelector('#get-prayers');
  if(!button)return;
  const method=document.querySelector('#prayer-method'),madhab=document.querySelector('#prayer-madhab'),status=document.querySelector('#prayer-status'),results=document.querySelector('#prayer-results');

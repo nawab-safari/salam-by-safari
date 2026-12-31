@@ -12,6 +12,22 @@ export const getTopic = slug => topics.find(topic => topic.slug === slug) || nul
 export const getDua = slug => duas.find(dua => dua.slug === slug) || null;
 export const getSurah = number => quran[number - 1] || null;
 
+// Stored reading positions and saved verse links must resolve to a real verse.
+// Keep this separate from narration IDs, whose decimal form is valid.
+export function getVersePosition(surah, ayah) {
+  const numeric = value => {
+    if (value === null || value === undefined || typeof value === 'boolean' || typeof value === 'object') return NaN;
+    if (typeof value === 'string' && !value.trim()) return NaN;
+    const number = Number(value);
+    return Number.isInteger(number) ? number : NaN;
+  };
+  const surahNumber = numeric(surah);
+  const ayahNumber = numeric(ayah);
+  const chapter = getSurah(surahNumber);
+  if (!chapter || surahNumber < 1 || ayahNumber < 1 || ayahNumber > chapter.verses.length) return null;
+  return { surah: surahNumber, ayah: ayahNumber };
+}
+
 export const isNarrationId = value => /^\d+(?:\.\d+)?$/.test(String(value ?? ''));
 
 const canonicalInteger = value => value.replace(/^0+(?=\d)/, '');
