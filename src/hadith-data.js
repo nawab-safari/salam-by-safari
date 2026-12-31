@@ -4,6 +4,7 @@ import { normalizeText } from './utils.js';
 export const HADITH_BOOKS = bookIndex;
 export const HADITH_TOTAL = bookIndex.reduce((total, book) => total + book.count, 0);
 const bookCache = new Map();
+let cacheVersion = 0;
 
 export function hadithDataUrl(bookId) {
   const base = import.meta.env?.BASE_URL ?? '/';
@@ -18,30 +19,72 @@ export function getHadithBook(bookId) {
   return HADITH_BOOKS.find(book => book.id === Number(bookId)) || null;
 }
 
-export function loadHadithBook(bookId, fetcher = globalThis.fetch) {
+function isNarrationRecord(narration) {
+  return Boolean(narration) && typeof narration === 'object' && !Array.isArray(narration)
+    && narration.number !== null && narration.number !== undefined
+    && String(narration.number).trim() !== '';
+}
+
+function withAbort(promise, signal) {
+  if (!signal) return promise;
+  if (signal.aborted) return Promise.reject(abortError());
+  return new Promise((resolve, reject) => {
+    const onAbort = () => {
+      signal.removeEventListener('abort', onAbort);
+      reject(abortError());
+    };
+    signal.addEventListener('abort', onAbort, { once: true });
+    promise.then(
+      value => {
+        signal.removeEventListener('abort', onAbort);
+        resolve(value);
+      },
+      error => {
+        signal.removeEventListener('abort', onAbort);
+        reject(error);
+      },
+    );
+  });
+}
+
+export function loadHadithBook(bookId, fetcher = globalThis.fetch, { signal } = {}) {
   const id = Number(bookId);
   if (!getHadithBook(id)) return Promise.reject(new Error('Unknown Hadith book.'));
-  if (bookCache.has(id)) return bookCache.get(id);
+  if (signal?.aborted) return Promise.reject(abortError());
+  if (bookCache.has(id)) return withAbort(bookCache.get(id), signal);
   if (typeof fetcher !== 'function') return Promise.reject(new Error('Hadith data is unavailable.'));
 
+  const version = cacheVersion;
   const request = Promise.resolve()
-    .then(() => fetcher(hadithDataUrl(id)))
+    .then(() => signal ? fetcher(hadithDataUrl(id), { signal }) : fetcher(hadithDataUrl(id)))
     .then(response => {
       if (!response?.ok) throw new Error('Hadith data could not be loaded.');
       return response.json();
     })
     .then(data => {
-      if (!Array.isArray(data)) throw new Error('Hadith data has an invalid format.');
+      if (!Array.isArray(data) || data.some(narration => !isNarrationRecord(narration))) {
+        throw new Error('Hadith data has an invalid format.');
+      }
       return data;
     });
-  bookCache.set(id, request);
-  request.catch(() => {
-    if (bookCache.get(id) === request) bookCache.delete(id);
-  });
-  return request;
+
+  if (signal) {
+    // Do not share a signaled in-flight request with another search: aborting
+    // one search must not cancel a newer search for the same book.
+    request.then(data => {
+      if (version === cacheVersion && !bookCache.has(id)) bookCache.set(id, Promise.resolve(data));
+    }).catch(() => {});
+  } else {
+    bookCache.set(id, request);
+    request.catch(() => {
+      if (bookCache.get(id) === request) bookCache.delete(id);
+    });
+  }
+  return withAbort(request, signal);
 }
 
 export function clearHadithCache() {
+  cacheVersion += 1;
   bookCache.clear();
 }
 
@@ -50,6 +93,7 @@ export function searchNarrations(data, query, book) {
   if (!terms.length || !Array.isArray(data) || !book) return [];
   return data
     .filter(narration => {
+      if (!isNarrationRecord(narration)) return false;
       const haystack = normalizeText([
         narration.arabic,
         narration.english,
@@ -98,7 +142,7 @@ export async function searchHadith(query, {
       if (signal?.aborted) throw abortError();
       const position = nextBook++;
       const book = books[position];
-      const data = await loadHadithBook(book.id, fetcher);
+      const data = await loadHadithBook(book.id, fetcher, { signal });
       if (signal?.aborted) throw abortError();
       resultsByBook[position] = searchNarrations(data, query, book);
       completed += 1;

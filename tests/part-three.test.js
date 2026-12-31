@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import hadithIndex from '../src/data/bukhari-index.json';
 import { hadithView, bindHadith, cleanupHadith } from '../src/hadith.js';
 import { clearHadithCache, searchHadith, searchNarrations } from '../src/hadith-data.js';
-import { spaceView, bindSpace, get } from '../src/space.js';
+import { spaceView, bindSpace, bindDashboard, get } from '../src/space.js';
 import { booksView, bindBooks } from '../src/books.js';
 
 const fixture = [
@@ -73,6 +73,18 @@ describe('Part 3 Hadith search', () => {
     expect(fetcher).toHaveBeenCalledTimes(97);
   });
 
+  it('passes the search abort signal to book requests', async () => {
+    const controller = new AbortController();
+    const fetcher = vi.fn(async () => response(fixture));
+    await searchHadith('intention', { bookId: 1, fetcher, signal: controller.signal });
+    expect(fetcher).toHaveBeenCalledWith(expect.any(String), { signal: controller.signal });
+  });
+
+  it('rejects malformed Hadith records with a useful data error', async () => {
+    const fetcher = vi.fn(async () => response([null]));
+    await expect(searchHadith('intention', { bookId: 1, fetcher })).rejects.toThrow('Hadith data has an invalid format.');
+  });
+
   it('renders results and supports saving and copying a narration', async () => {
     document.body.innerHTML = hadithView();
     bindHadith();
@@ -121,6 +133,36 @@ describe('Part 3 personal library', () => {
     expect(openVerse).toHaveBeenCalledWith(1, 1);
     click('#library-resume');
     expect(openVerse).toHaveBeenCalledWith(1, 1);
+  });
+
+  it('rejects malformed and out-of-range resume positions without rejecting decimal Hadith IDs', () => {
+    const openVerse = vi.fn();
+    const navigate = vi.fn();
+    localStorage.setItem('salam-last-read', JSON.stringify({ surah: 1, ayah: 8, label: 'Invalid ayah' }));
+    document.body.innerHTML = spaceView();
+    bindSpace({ openVerse, refresh: vi.fn(), navigate });
+    click('#library-resume');
+    expect(openVerse).not.toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith('/quran');
+
+    localStorage.setItem('salam-saved', JSON.stringify([
+      { kind: 'quran', id: '1:8', label: 'Invalid ayah' },
+      { kind: 'hadith', id: '8/402.2', label: 'Prayers · Hadith 402.2' },
+    ]));
+    document.body.innerHTML = spaceView();
+    bindSpace({ openVerse, refresh: vi.fn(), navigate });
+    click('[data-kind="quran"].saved-open');
+    expect(openVerse).not.toHaveBeenCalled();
+    click('[data-kind="hadith"].saved-open');
+    expect(navigate).toHaveBeenCalledWith('/books/bukhari/8/402.2');
+
+    localStorage.setItem('salam-last-read', JSON.stringify('not a reading position'));
+    document.body.innerHTML = '<button id="resume-reading">Continue</button>';
+    const resume = vi.fn();
+    bindDashboard({ resume, navigate });
+    click('#resume-reading');
+    expect(resume).not.toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith('/quran');
   });
 
   it('saves journal reflections and exports the private library', () => {

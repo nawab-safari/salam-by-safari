@@ -67,6 +67,35 @@ describe('core journeys', () => {
     click('.saved-open');
     await vi.waitFor(() => expect(document.querySelector('#verse-1-1')).not.toBeNull());
   });
+  it('stops reader audio when a reader is replaced or closed', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+    vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
+    await navigate('/quran/read');
+    click('[data-read-surah="1"]');
+    click('[data-play="1:1"]');
+    const firstAudio = document.querySelector('.audio-bar audio');
+    expect(firstAudio.src).toContain('001001.mp3');
+
+    click('[data-step="1"]');
+    expect(pause).toHaveBeenCalled();
+    expect(firstAudio.getAttribute('src')).toBeNull();
+
+    click('[data-play="2:1"]');
+    const secondAudio = document.querySelector('.audio-bar audio');
+    expect(secondAudio.src).toContain('002001.mp3');
+    click('.reader-close');
+    expect(pause).toHaveBeenCalled();
+    expect(secondAudio.getAttribute('src')).toBeNull();
+  });
+  it('falls back safely when stored reading progress is malformed', async () => {
+    localStorage.setItem('salam-last-read', JSON.stringify('not a reading position'));
+    await navigate('/');
+    expect(document.querySelector('#resume-reading').textContent).toContain('OPEN THE QURAN');
+    click('#resume-reading');
+    await vi.waitFor(() => expect(location.pathname).toBe('/quran'));
+    expect(document.querySelector('.reader')).toBeNull();
+  });
   it('shows Parah results and handles search with no matches', async () => {
     await navigate('/quran/read'); click('[data-tab="juz"]');
     expect(document.querySelectorAll('[data-read-juz]')).toHaveLength(30);
